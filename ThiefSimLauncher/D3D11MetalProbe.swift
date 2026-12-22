@@ -8,6 +8,7 @@ enum D3D11MetalProbe {
         case unsupportedTopology(UInt32)
         case bufferAllocationFailed
         case textureAllocationFailed
+        case invalidDescriptor(String)
 
         var errorDescription: String? {
             switch self {
@@ -21,6 +22,8 @@ enum D3D11MetalProbe {
                 return "Metal could not allocate the test buffer."
             case .textureAllocationFailed:
                 return "Metal could not allocate the test texture."
+            case .invalidDescriptor(let reason):
+                return reason
             }
         }
     }
@@ -34,6 +37,11 @@ enum D3D11MetalProbe {
         let formatID = ts_d3d11_map_dxgi_format(28)
         guard formatID == 1 else { throw ProbeError.unsupportedFormat(28) }
 
+        let bufferValidation = ts_d3d11_validate_buffer_desc(256, 2, 1, 0x10000)
+        guard bufferValidation == 0 else {
+            throw ProbeError.invalidDescriptor("Buffer descriptor rejected with code \\(bufferValidation)")
+        }
+
         // D3D11_USAGE_DYNAMIC -> shared CPU-visible storage policy (ID 1).
         let storageID = ts_d3d11_map_buffer_storage(2, 0x10000)
         let bufferOptions: MTLResourceOptions = storageID == 1
@@ -41,6 +49,11 @@ enum D3D11MetalProbe {
             : .storageModePrivate
         guard let buffer = device.makeBuffer(length: 256, options: bufferOptions) else {
             throw ProbeError.bufferAllocationFailed
+        }
+
+        let textureValidation = ts_d3d11_validate_texture2d_desc(4, 4, 1, 1, 28, 1)
+        guard textureValidation == 0 else {
+            throw ProbeError.invalidDescriptor("Texture descriptor rejected with code \\(textureValidation)")
         }
 
         let textureDescriptor = MTLTextureDescriptor.texture2DDescriptor(
@@ -65,7 +78,8 @@ enum D3D11MetalProbe {
         Rust topology mapping: TRIANGLELIST → portable ID 4
         Buffer allocation: \\(buffer.length) bytes, storage policy ID \\(storageID)
         Texture allocation: \\(texture.width) × \\(texture.height), \\(texture.pixelFormat)
-        Result: mapping and Metal allocation smoke test passed.
+        Descriptor validation: Rust accepted buffer and texture descriptors.
+        Result: mapping, descriptor validation and Metal allocation smoke test passed.
         """
     }
 }
