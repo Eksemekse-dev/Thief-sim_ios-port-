@@ -1,0 +1,22 @@
+name: iOS Build (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Xcode build configuration
+        required: true
+        type: choice
+        options:
+          - Debug
+          - Release
+        default: Debug
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ios-build-reusable.yml
+    with:
+      configuration: ${{ inputs.configuration }}
