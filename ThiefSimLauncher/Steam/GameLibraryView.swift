@@ -12,6 +12,24 @@ struct GameLibraryView: View {
         }
     }
 
+    private func byteString(_ bytes: UInt64) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(clamping: bytes), countStyle: .file)
+    }
+
+    private func speedString(_ bytesPerSecond: Double) -> String {
+        guard bytesPerSecond.isFinite, bytesPerSecond > 0 else { return "—" }
+        return ByteCountFormatter.string(fromByteCount: Int64(clamping: UInt64(bytesPerSecond)), countStyle: .file)
+    }
+
+    private func progressTitle(_ progress: SteamDownloadProgress) -> String {
+        switch progress.phase {
+        case .preparing: return "Preparing download…"
+        case .checking: return "Checking existing files…"
+        case .downloading: return "Downloading Thief Simulator"
+        case .finishing: return "Finalizing installation…"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 18) {
@@ -70,15 +88,37 @@ struct GameLibraryView: View {
                 }
 
                 if let progress = manager.progress {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack {
+                            Text(progressTitle(progress))
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text("\(Int(progress.fraction * 100))%")
+                                .font(.subheadline.monospacedDigit().weight(.semibold))
+                        }
                         ProgressView(value: progress.fraction)
-                        Text("\(Int(progress.fraction * 100))% downloaded")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Button("Cancel download", role: .destructive) {
-                            manager.cancelDownload()
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("\(byteString(progress.doneBytes)) / \(byteString(progress.totalBytes))")
+                                .font(.caption.monospacedDigit())
+                            Spacer()
+                            Text("\(speedString(progress.bytesPerSecond))/s")
+                                .font(.caption.monospacedDigit().weight(.medium))
+                        }
+                        .foregroundStyle(.secondary)
+                        if progress.phase == .downloading {
+                            Text("Steam content is being decompressed and written into game files as chunks arrive.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        if progress.phase != .finishing {
+                            Button("Cancel download", role: .destructive) {
+                                manager.cancelDownload()
+                            }
+                            .padding(.top, 2)
                         }
                     }
+                    .padding(13)
+                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 13))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
