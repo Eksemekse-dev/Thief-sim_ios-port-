@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var showingFolderPicker = false
     @State private var showingPreparationInfo = false
     @State private var showingImportError = false
+    @State private var showingSteamAccount = false
 
     var body: some View {
         ZStack {
@@ -15,6 +16,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 26) {
                     header
                     gameCard
+                    steamSection
                     importSection
                     preparationSection
                     footer
@@ -49,6 +51,10 @@ struct ContentView: View {
             Button("Got it", role: .cancel) { }
         } message: {
             Text("Archive extraction and texture transcoding are planned, but are not implemented in this prototype. Your imported files remain unchanged.")
+        }
+        .sheet(isPresented: $showingSteamAccount) {
+            SteamAccountView()
+                .preferredColorScheme(.dark)
         }
     }
 
@@ -155,6 +161,29 @@ struct ContentView: View {
         .background(Color.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 10))
     }
 
+    private var steamSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("STEAM", subtitle: "Account authentication and library integration.")
+            Button { showingSteamAccount = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "person.crop.circle.badge.checkmark")
+                    Text(SteamSignIn.isSignedIn ? "STEAM ACCOUNT" : "CONNECT STEAM")
+                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .tracking(1)
+                    Spacer()
+                    Text(SteamSignIn.isSignedIn ? (SteamSignIn.accountName ?? "CONNECTED") : "NOT CONNECTED")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(SteamSignIn.isSignedIn ? Color.green : Color.white.opacity(0.5))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .padding(16)
+                .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+            }
+        }
+    }
+
     private var importSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("GAME FILES", subtitle: "Import a folder from your own PC game copy.")
@@ -238,7 +267,7 @@ struct ContentView: View {
                 .font(.system(size: 8, weight: .bold, design: .rounded))
                 .tracking(1.6)
                 .foregroundStyle(.white.opacity(0.3))
-            Text("No Steam sign-in · No game download · No runtime yet")
+            Text("Steam sign-in module added · Library/download UI pending · Runtime not ready")
                 .font(.system(size: 9, weight: .medium))
                 .foregroundStyle(.white.opacity(0.28))
         }
