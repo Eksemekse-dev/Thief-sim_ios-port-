@@ -33,6 +33,14 @@ jobs:
           fi
           xcodegen --version
 
+      - name: Install Rust iOS target
+        run: |
+          rustup target add aarch64-apple-ios
+
+      - name: Build Rust runtime for iOS ARM64
+        run: |
+          cargo build --manifest-path runtime-rust/Cargo.toml --target aarch64-apple-ios --release
+
       - name: Generate Xcode project
         run: xcodegen generate
 
