@@ -165,15 +165,13 @@ pub extern "C" fn ts_d3d11_validate_buffer_desc(
     cpu_access_flags: u32,
 ) -> i32 {
     if byte_width == 0 { return -1; }
-    if byte_width > 0x80000000 { return -2; }
     if usage > 3 { return -3; }
     if cpu_access_flags & !0x30000 != 0 { return -4; }
-    let cpu_read = cpu_access_flags & 0x10000 != 0;
-    let cpu_write = cpu_access_flags & 0x20000 != 0;
+    let cpu_write = cpu_access_flags & 0x10000 != 0;
+    let cpu_read = cpu_access_flags & 0x20000 != 0;
     match usage {
         0 if cpu_read || cpu_write => return -5, // DEFAULT
         1 if cpu_read || cpu_write => return -5, // IMMUTABLE
-        1 if bind_flags == 0 => return -6,       // IMMUTABLE needs a bind/misc use
         2 if !cpu_write || cpu_read => return -7, // DYNAMIC is CPU-write only
         3 if bind_flags != 0 => return -8,       // STAGING cannot be pipeline-bound
         _ => {}
