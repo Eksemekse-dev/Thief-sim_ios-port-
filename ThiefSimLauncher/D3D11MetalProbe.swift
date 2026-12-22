@@ -5,6 +5,7 @@ enum D3D11MetalProbe {
     enum ProbeError: LocalizedError {
         case noMetalDevice
         case unsupportedFormat(UInt32)
+        case unsupportedTopology(UInt32)
         case bufferAllocationFailed
         case textureAllocationFailed
 
@@ -14,6 +15,8 @@ enum D3D11MetalProbe {
                 return "No Metal device is available."
             case .unsupportedFormat(let format):
                 return "DXGI format \\(format) has no mapping yet."
+            case .unsupportedTopology(let topology):
+                return "D3D11 topology \\(topology) has no mapping yet."
             case .bufferAllocationFailed:
                 return "Metal could not allocate the test buffer."
             case .textureAllocationFailed:
@@ -53,7 +56,7 @@ enum D3D11MetalProbe {
 
         let triangleList = ts_d3d11_map_topology(4)
         guard triangleList == 4 else {
-            throw ProbeError.unsupportedFormat(4)
+            throw ProbeError.unsupportedTopology(4)
         }
 
         return """
