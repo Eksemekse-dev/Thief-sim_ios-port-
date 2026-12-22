@@ -62,14 +62,14 @@ pub unsafe extern "C" fn ts_runtime_log(log_path: *const c_char, level: i32, mes
 #[no_mangle]
 pub extern "C" fn ts_d3d11_catalog_json() -> *const c_char {
     static CATALOG: &[u8] = concat!(r#"[
-      {"name":"ID3D11Device::CreateBuffer","group":"Resources","metal":"MTLDevice.makeBuffer","status":"planned","note":"Create a Metal buffer; map D3D usage and CPU access flags."},
-      {"name":"ID3D11Device::CreateTexture2D","group":"Textures","metal":"MTLDevice.makeTexture","status":"planned","note":"Translate DXGI format, dimensions, mip levels and usage."},
+      {"name":"ID3D11Device::CreateBuffer","group":"Resources","metal":"MTLDevice.makeBuffer","status":"partial","note":"Create a Metal buffer; map D3D usage and CPU access flags."},
+      {"name":"ID3D11Device::CreateTexture2D","group":"Textures","metal":"MTLDevice.makeTexture","status":"partial","note":"Translate DXGI format, dimensions, mip levels and usage."},
       {"name":"ID3D11Device::CreateShaderResourceView","group":"Resources","metal":"MTLTexture / MTLBuffer view","status":"planned","note":"Create a typed resource view; format reinterpretation needs validation."},
       {"name":"ID3D11Device::CreateRenderTargetView","group":"Render targets","metal":"MTLTexture render-target usage","status":"planned","note":"Configure a texture for color or depth attachment use."},
       {"name":"ID3D11Device::CreateDepthStencilView","group":"Render targets","metal":"MTLTexture depth-stencil usage","status":"planned","note":"Map depth/stencil format and attachment configuration."},
       {"name":"ID3D11DeviceContext::IASetVertexBuffers","group":"Input assembler","metal":"MTLRenderCommandEncoder.setVertexBuffer","status":"planned","note":"Bind vertex buffers and offsets."},
       {"name":"ID3D11DeviceContext::IASetIndexBuffer","group":"Input assembler","metal":"MTLRenderCommandEncoder.setIndexBuffer","status":"planned","note":"Bind index buffer and translate DXGI index format."},
-      {"name":"ID3D11DeviceContext::IASetPrimitiveTopology","group":"Input assembler","metal":"MTLPrimitiveType","status":"planned","note":"Map primitive topology; unsupported topologies need emulation."},
+      {"name":"ID3D11DeviceContext::IASetPrimitiveTopology","group":"Input assembler","metal":"MTLPrimitiveType","status":"partial","note":"Map primitive topology; unsupported topologies need emulation."},
       {"name":"ID3D11DeviceContext::VSSetShader","group":"Shaders","metal":"MTLRenderPipelineState","status":"planned","note":"Requires HLSL-to-MSL shader translation and pipeline creation."},
       {"name":"ID3D11DeviceContext::PSSetShader","group":"Shaders","metal":"MTLRenderPipelineState","status":"planned","note":"Pixel shader is compiled as part of a Metal render pipeline."},
       {"name":"ID3D11DeviceContext::RSSetViewports","group":"Rasterizer","metal":"MTLViewport","status":"planned","note":"Convert viewport coordinates and depth range."},
