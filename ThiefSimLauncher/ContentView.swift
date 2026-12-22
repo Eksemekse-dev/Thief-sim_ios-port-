@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var showingImportError = false
     @State private var showingSteamAccount = false
     @State private var showingSteamLibrary = false
+    @State private var showingD3D11Catalog = false
 
     var body: some View {
         ZStack {
@@ -20,6 +21,7 @@ struct ContentView: View {
                     steamSection
                     importSection
                     preparationSection
+                    graphicsSection
                     footer
                 }
                 .padding(.horizontal, 22)
@@ -59,6 +61,10 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingSteamLibrary) {
             GameLibraryView(onImportGames: { showingFolderPicker = true })
+                .preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: $showingD3D11Catalog) {
+            D3D11FunctionCatalogView()
                 .preferredColorScheme(.dark)
         }
     }
@@ -264,6 +270,34 @@ struct ContentView: View {
                     .padding(.vertical, 13)
                     .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
             }
+        }
+    }
+
+
+    private var graphicsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("GRAPHICS TRANSLATION", subtitle: "Direct3D 11 → Metal function map.")
+            Button { showingD3D11Catalog = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "display")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("D3D11 FUNCTION CATALOGUE")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .tracking(0.8)
+                        Text("Browse planned function mappings and missing work")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.48))
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                }
+                .foregroundStyle(.white.opacity(0.9))
+                .padding(15)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
+            }
+            Text("Catalogue only — no D3D11 calls are translated or rendered yet.")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.orange.opacity(0.8))
         }
     }
 
