@@ -24,7 +24,8 @@ enum SteamLog {
 
     static func trace(_ message: @autoclosure () -> String) {
         guard tracing else { return }
-        logger.debug("\(message(), privacy: .public)")
+        let messageText = message()
+        logger.debug("\(messageText, privacy: .public)")
     }
 
     static func event(_ message: String) {
