@@ -1,0 +1,13 @@
+[package]
+name = "thiefsim-runtime"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "thiefsim_runtime"
+crate-type = ["staticlib"]
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
