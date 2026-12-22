@@ -153,3 +153,73 @@ mod d3d11_mapping_tests {
         assert_eq!(ts_d3d11_map_buffer_storage(99, 0), 0);
     }
 }
+
+
+/// Validate the subset of D3D11_BUFFER_DESC fields currently understood.
+/// Return 0 when valid; negative values identify the first invalid field.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_validate_buffer_desc(
+    byte_width: u32,
+    usage: u32,
+    bind_flags: u32,
+    cpu_access_flags: u32,
+) -> i32 {
+    if byte_width == 0 { return -1; }
+    if byte_width > 0x80000000 { return -2; }
+    if usage > 3 { return -3; }
+    if cpu_access_flags & !0x30000 != 0 { return -4; }
+    let cpu_read = cpu_access_flags & 0x10000 != 0;
+    let cpu_write = cpu_access_flags & 0x20000 != 0;
+    match usage {
+        0 if cpu_read || cpu_write => return -5, // DEFAULT
+        1 if cpu_read || cpu_write => return -5, // IMMUTABLE
+        1 if bind_flags == 0 => return -6,       // IMMUTABLE needs a bind/misc use
+        2 if !cpu_write || cpu_read => return -7, // DYNAMIC is CPU-write only
+        3 if bind_flags != 0 => return -8,       // STAGING cannot be pipeline-bound
+        _ => {}
+    }
+    0
+}
+
+/// Validate a deliberately limited 2D texture descriptor.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_validate_texture2d_desc(
+    width: u32,
+    height: u32,
+    mip_levels: u32,
+    array_size: u32,
+    dxgi_format: u32,
+    sample_count: u32,
+) -> i32 {
+    if width == 0 || height == 0 { return -1; }
+    if width > 16384 || height > 16384 { return -2; }
+    if mip_levels == 0 || mip_levels > 15 { return -3; }
+    if array_size == 0 || array_size > 2048 { return -4; }
+    if ts_d3d11_map_dxgi_format(dxgi_format) == 0 { return -5; }
+    if sample_count != 1 && sample_count != 2 && sample_count != 4 && sample_count != 8 { return -6; }
+    if sample_count > 1 && mip_levels != 1 { return -7; }
+    0
+}
+
+
+#[cfg(test)]
+mod d3d11_descriptor_tests {
+    use super::*;
+
+    #[test]
+    fn validates_buffer_descriptors() {
+        assert_eq!(ts_d3d11_validate_buffer_desc(256, 2, 1, 0x10000), 0);
+        assert_eq!(ts_d3d11_validate_buffer_desc(0, 0, 1, 0), -1);
+        assert_eq!(ts_d3d11_validate_buffer_desc(256, 0, 1, 0x20000), -5);
+        assert_eq!(ts_d3d11_validate_buffer_desc(256, 2, 1, 0), -7);
+        assert_eq!(ts_d3d11_validate_buffer_desc(256, 3, 1, 0), -8);
+    }
+
+    #[test]
+    fn validates_texture_descriptors() {
+        assert_eq!(ts_d3d11_validate_texture2d_desc(256, 256, 1, 1, 28, 1), 0);
+        assert_eq!(ts_d3d11_validate_texture2d_desc(0, 256, 1, 1, 28, 1), -1);
+        assert_eq!(ts_d3d11_validate_texture2d_desc(256, 256, 1, 1, 999, 1), -5);
+        assert_eq!(ts_d3d11_validate_texture2d_desc(256, 256, 2, 1, 28, 4), -7);
+    }
+}
