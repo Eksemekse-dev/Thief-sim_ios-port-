@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-ios:
-    name: Build iOS Simulator app
+    name: Build unsigned iOS IPA
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -36,26 +36,44 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build for iOS Simulator (unsigned)
+      - name: Build for physical iOS devices (unsigned)
         shell: bash
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild \
             -project ThiefSimLauncher.xcodeproj \
             -scheme ThiefSimLauncher \
             -configuration "${{ inputs.configuration }}" \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             build | tee build/xcodebuild.log
 
-      - name: Upload build output
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData/Build/Products/${{ inputs.configuration }}-iphoneos/ThiefSimLauncher.app"
+          test -d "$APP_PATH"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          ditto "$APP_PATH" build/ipa/Payload/ThiefSimLauncher.app
+          (
+            cd build/ipa
+            ditto -c -k --sequesterRsrc --keepParent Payload ../ThiefSimLauncher-unsigned.ipa
+          )
+          test -s build/ThiefSimLauncher-unsigned.ipa
+
+      - name: Upload unsigned IPA
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ThiefSimLauncher-${{ inputs.configuration }}-iOS-Simulator
-          path: build/DerivedData/Build/Products/${{ inputs.configuration }}-iphonesimulator/ThiefSimLauncher.app
+          name: ThiefSimLauncher-unsigned-IPA-${{ inputs.configuration }}
+          path: build/ThiefSimLauncher-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
 
