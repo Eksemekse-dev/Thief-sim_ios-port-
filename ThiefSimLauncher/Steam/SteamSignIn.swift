@@ -17,11 +17,9 @@ enum SteamSignIn {
     /// Posted on the main queue after a sign-in is stored or removed.
     static let didChange = Notification.Name("MadeiraSteamSignInDidChange")
 
-    /// `env.NAME` from madeira.cfg, then the process environment. "0" is off.
+    /// Optional process-level feature flag. No Madeira configuration dependency.
     static func flag(_ name: String, default fallback: Bool) -> Bool {
-        guard let value = MadeiraConfig.get("env." + name) ?? ProcessInfo.processInfo.environment[name] else {
-            return fallback
-        }
+        guard let value = ProcessInfo.processInfo.environment[name] else { return fallback }
         return value.trimmingCharacters(in: .whitespaces) != "0"
     }
 
