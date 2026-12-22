@@ -23,9 +23,21 @@ struct D3D11FunctionCatalogView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Prototype mapping catalogue only. These entries describe the planned D3D11-to-Metal work; they do not execute or translate graphics calls yet.")
+                    Text("Prototype mapping catalogue. Rust maps common D3D11 descriptors; Swift uses those mappings to allocate Metal resources. This is not yet a complete Direct3D device/context implementation.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    Button { runProbe() } label: {
+                        HStack {
+                            if isRunningProbe { ProgressView() }
+                            Text(isRunningProbe ? "Running Metal test…" : "Run Metal allocation test")
+                        }
+                    }
+                    .disabled(isRunningProbe)
+                    if let probeResult {
+                        Text(probeResult)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                    }
                 }
                 ForEach(groups, id: \.self) { group in
                     Section(group) {
@@ -62,7 +74,17 @@ struct D3D11FunctionCatalogView: View {
         }
     }
 
-    private func runProbe() {\n        isRunningProbe = true\n        defer { isRunningProbe = false }\n        do {\n            probeResult = try D3D11MetalProbe.run()\n        } catch {\n            probeResult = "FAILED: \\(error.localizedDescription)"\n        }\n    }\n\n    private func loadCatalogue() {
+    private func runProbe() {
+        isRunningProbe = true
+        defer { isRunningProbe = false }
+        do {
+            probeResult = try D3D11MetalProbe.run()
+        } catch {
+            probeResult = "FAILED: \\(error.localizedDescription)"
+        }
+    }
+
+    private func loadCatalogue() {
         let json = String(cString: ts_d3d11_catalog_json())
         do {
             functions = try JSONDecoder().decode([D3D11Function].self, from: Data(json.utf8))
