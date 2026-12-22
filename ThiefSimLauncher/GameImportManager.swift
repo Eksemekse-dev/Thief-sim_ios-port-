@@ -9,7 +9,6 @@ final class GameImportManager: ObservableObject {
     @Published private(set) var hasGameExecutable = false
     @Published private(set) var isImporting = false
 
-    private let fileManager = FileManager.default
     private let destinationFolderName = "ImportedGame"
     private let expectedExecutableName = "Thief Simulator.exe"
 
@@ -20,45 +19,82 @@ final class GameImportManager: ObservableObject {
         isImporting = true
         statusMessage = "Importing selected folder…"
 
-        let didAccess = sourceURL.startAccessingSecurityScopedResource()
-        defer {
-            if didAccess { sourceURL.stopAccessingSecurityScopedResource() }
+        Task {
+            do {
+                let summary = try await Task.detached(priority: .userInitiated) {
+                    try Self.copyAndInspect(sourceURL: sourceURL)
+                }.value
+
+                importedFolderName = summary.folderName
+                fileCount = summary.fileCount
+                hasGameExecutable = summary.hasExecutable
+                statusMessage = summary.hasExecutable
+                    ? "Folder imported. Windows executable detected."
+                    : "Folder imported, but the game executable was not found."
+            } catch {
+                importedFolderName = nil
+                fileCount = 0
+                hasGameExecutable = false
+                statusMessage = "Import failed: \(error.localizedDescription)"
+            }
             isImporting = false
-        }
-
-        do {
-            let appSupport = try fileManager.url(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: true
-            )
-            let destination = appSupport.appendingPathComponent(destinationFolderName, isDirectory: true)
-
-            if fileManager.fileExists(atPath: destination.path) {
-                try fileManager.removeItem(at: destination)
-            }
-
-            try fileManager.copyItem(at: sourceURL, to: destination)
-            let result = inspectFolder(at: destination)
-            importedFolderName = sourceURL.lastPathComponent
-            fileCount = result.fileCount
-            hasGameExecutable = result.hasExecutable
-
-            if result.hasExecutable {
-                statusMessage = "Folder imported. Windows executable detected."
-            } else {
-                statusMessage = "Folder imported, but the game executable was not found."
-            }
-        } catch {
-            importedFolderName = nil
-            fileCount = 0
-            hasGameExecutable = false
-            statusMessage = "Import failed: \(error.localizedDescription)"
         }
     }
 
-    private func inspectFolder(at folderURL: URL) -> (fileCount: Int, hasExecutable: Bool) {
+    private struct ImportSummary: Sendable {
+        let folderName: String
+        let fileCount: Int
+        let hasExecutable: Bool
+    }
+
+    nonisolated private static func copyAndInspect(sourceURL: URL) throws -> ImportSummary {
+        let didAccess = sourceURL.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess { sourceURL.stopAccessingSecurityScopedResource() }
+        }
+
+        let fileManager = FileManager.default
+        let appSupport = try fileManager.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        let destination = appSupport.appendingPathComponent("ImportedGame", isDirectory: true)
+        let staging = appSupport.appendingPathComponent(
+            "ImportedGame-Staging-\(UUID().uuidString)",
+            isDirectory: true
+        )
+
+        defer {
+            if fileManager.fileExists(atPath: staging.path) {
+                try? fileManager.removeItem(at: staging)
+            }
+        }
+
+        try fileManager.copyItem(at: sourceURL, to: staging)
+        let summary = inspectFolder(
+            at: staging,
+            expectedExecutableName: "Thief Simulator.exe"
+        )
+
+        if fileManager.fileExists(atPath: destination.path) {
+            try fileManager.removeItem(at: destination)
+        }
+        try fileManager.moveItem(at: staging, to: destination)
+
+        return ImportSummary(
+            folderName: sourceURL.lastPathComponent,
+            fileCount: summary.fileCount,
+            hasExecutable: summary.hasExecutable
+        )
+    }
+
+    nonisolated private static func inspectFolder(
+        at folderURL: URL,
+        expectedExecutableName: String
+    ) -> (fileCount: Int, hasExecutable: Bool) {
+        let fileManager = FileManager.default
         guard let enumerator = fileManager.enumerator(
             at: folderURL,
             includingPropertiesForKeys: [.isRegularFileKey],
