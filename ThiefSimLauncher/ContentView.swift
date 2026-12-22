@@ -58,7 +58,7 @@ struct ContentView: View {
                 .preferredColorScheme(.dark)
         }
         .sheet(isPresented: $showingSteamLibrary) {
-            SteamLibraryView()
+            GameLibraryView(onImportGames: { showingFolderPicker = true })
                 .preferredColorScheme(.dark)
         }
     }
@@ -189,7 +189,7 @@ struct ContentView: View {
             Button { showingSteamLibrary = true } label: {
                 HStack {
                     Image(systemName: "square.grid.2x2")
-                    Text("OPEN STEAM LIBRARY")
+                    Text("OPEN GAME LIBRARY")
                         .font(.system(size: 11, weight: .heavy, design: .rounded))
                         .tracking(1)
                     Spacer()
@@ -285,7 +285,7 @@ struct ContentView: View {
                 .font(.system(size: 8, weight: .bold, design: .rounded))
                 .tracking(1.6)
                 .foregroundStyle(.white.opacity(0.3))
-            Text("Steam sign-in module added · Library/download UI pending · Runtime not ready")
+            Text("Steam integration adapted from Madeira · Runtime not ready")
                 .font(.system(size: 9, weight: .medium))
                 .foregroundStyle(.white.opacity(0.28))
         }
