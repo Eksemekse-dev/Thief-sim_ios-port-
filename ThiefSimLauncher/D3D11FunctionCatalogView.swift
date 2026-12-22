@@ -12,6 +12,8 @@ private struct D3D11Function: Decodable, Identifiable {
 struct D3D11FunctionCatalogView: View {
     @State private var functions: [D3D11Function] = []
     @State private var loadError: String?
+    @State private var probeResult: String?
+    @State private var isRunningProbe = false
 
     private var groups: [String] {
         Array(Set(functions.map(\.group))).sorted()
@@ -60,7 +62,7 @@ struct D3D11FunctionCatalogView: View {
         }
     }
 
-    private func loadCatalogue() {
+    private func runProbe() {\n        isRunningProbe = true\n        defer { isRunningProbe = false }\n        do {\n            probeResult = try D3D11MetalProbe.run()\n        } catch {\n            probeResult = "FAILED: \\(error.localizedDescription)"\n        }\n    }\n\n    private func loadCatalogue() {
         let json = String(cString: ts_d3d11_catalog_json())
         do {
             functions = try JSONDecoder().decode([D3D11Function].self, from: Data(json.utf8))
