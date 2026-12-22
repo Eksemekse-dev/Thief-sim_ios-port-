@@ -26,3 +26,9 @@ There is no COM-compatible ID3D11Device or ID3D11DeviceContext, no resource life
 4. Add shader translation and pipeline-state caching.
 5. Implement a CAMetalLayer presentation path and a frame capture test.
 6. Only then connect an API compatibility layer to actual game calls.
+
+## Descriptor validation added
+
+The Rust layer now validates a limited subset of D3D11 buffer and 2D texture descriptors before the Swift Metal smoke test allocates resources. It rejects zero/oversized dimensions, unsupported mapped formats, invalid sample/mipmap combinations, unknown usage values, and incompatible CPU-access/bind combinations. This is intentionally a subset: full D3D11 validation also depends on device feature levels, format support, misc flags, initial data, and resource-specific rules.
+
+The Swift smoke test now calls both Rust validators before allocating its test buffer and texture. This remains a test harness, not a COM D3D11 device implementation.
