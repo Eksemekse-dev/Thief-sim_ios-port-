@@ -33,6 +33,10 @@ jobs:
           fi
           xcodegen --version
 
+      - name: Test Rust runtime mappings
+        run: |
+          cargo test --manifest-path runtime-rust/Cargo.toml
+
       - name: Install Rust iOS target
         run: |
           rustup target add aarch64-apple-ios
