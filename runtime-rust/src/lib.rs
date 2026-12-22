@@ -85,3 +85,71 @@ pub extern "C" fn ts_d3d11_catalog_json() -> *const c_char {
     ]"#, "\0").as_bytes();
     CATALOG.as_ptr() as *const c_char
 }
+
+/// Portable internal IDs returned by the D3D11 mapping layer.
+/// These are deliberately not Metal enum raw values; Swift maps them to SDK types.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_map_dxgi_format(dxgi_format: u32) -> i32 {
+    match dxgi_format {
+        28 => 1, // DXGI_FORMAT_R8G8B8A8_UNORM -> MTLPixelFormat.rgba8Unorm
+        87 => 2, // DXGI_FORMAT_B8G8R8A8_UNORM -> MTLPixelFormat.bgra8Unorm
+        41 => 3, // DXGI_FORMAT_R32_FLOAT -> MTLPixelFormat.r32Float
+        40 => 4, // DXGI_FORMAT_D32_FLOAT -> MTLPixelFormat.depth32Float
+        _ => 0,
+    }
+}
+
+/// D3D11_PRIMITIVE_TOPOLOGY -> portable topology ID.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_map_topology(topology: u32) -> i32 {
+    match topology {
+        1 => 1, // POINTLIST
+        2 => 2, // LINELIST
+        3 => 3, // LINESTRIP
+        4 => 4, // TRIANGLELIST
+        5 => 5, // TRIANGLESTRIP
+        _ => 0,
+    }
+}
+
+/// D3D11_USAGE -> portable storage policy: 1=shared, 2=private, 3=staging.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_map_buffer_storage(usage: u32, cpu_access_flags: u32) -> i32 {
+    match usage {
+        0 => if cpu_access_flags == 0 { 2 } else { 1 }, // DEFAULT
+        1 => 2, // IMMUTABLE
+        2 => 1, // DYNAMIC
+        3 => 3, // STAGING
+        _ => 0,
+    }
+}
+
+#[cfg(test)]
+mod d3d11_mapping_tests {
+    use super::*;
+
+    #[test]
+    fn maps_common_dxgi_formats() {
+        assert_eq!(ts_d3d11_map_dxgi_format(28), 1);
+        assert_eq!(ts_d3d11_map_dxgi_format(87), 2);
+        assert_eq!(ts_d3d11_map_dxgi_format(41), 3);
+        assert_eq!(ts_d3d11_map_dxgi_format(40), 4);
+        assert_eq!(ts_d3d11_map_dxgi_format(999), 0);
+    }
+
+    #[test]
+    fn maps_common_primitive_topologies() {
+        assert_eq!(ts_d3d11_map_topology(1), 1);
+        assert_eq!(ts_d3d11_map_topology(4), 4);
+        assert_eq!(ts_d3d11_map_topology(5), 5);
+        assert_eq!(ts_d3d11_map_topology(99), 0);
+    }
+
+    #[test]
+    fn maps_buffer_storage_policies() {
+        assert_eq!(ts_d3d11_map_buffer_storage(0, 0), 2);
+        assert_eq!(ts_d3d11_map_buffer_storage(2, 0x10000), 1);
+        assert_eq!(ts_d3d11_map_buffer_storage(3, 0x20000), 3);
+        assert_eq!(ts_d3d11_map_buffer_storage(99, 0), 0);
+    }
+}
