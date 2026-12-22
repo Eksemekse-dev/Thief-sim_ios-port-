@@ -14,6 +14,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.eksemekse.thiefsimlauncher
         PRODUCT_NAME: ThiefSimLauncher
         SWIFT_VERSION: 5.0
+        SWIFT_OBJC_BRIDGING_HEADER: ThiefSimLauncher/Steam/SteamNative-Bridging-Header.h
+        OTHER_LDFLAGS: "-llzma"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: Thief Sim
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
