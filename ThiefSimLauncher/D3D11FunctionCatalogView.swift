@@ -14,7 +14,7 @@ struct D3D11FunctionCatalogView: View {
     @State private var loadError: String?
 
     private var groups: [String] {
-        Array(Set(functions.map(\\.group))).sorted()
+        Array(Set(functions.map(\.group))).sorted()
     }
 
     var body: some View {
@@ -25,7 +25,7 @@ struct D3D11FunctionCatalogView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-                ForEach(groups, id: \\.self) { group in
+                ForEach(groups, id: \.self) { group in
                     Section(group) {
                         ForEach(functions.filter { $0.group == group }) { item in
                             VStack(alignment: .leading, spacing: 5) {
@@ -56,13 +56,6 @@ struct D3D11FunctionCatalogView: View {
             }
             .navigationTitle("D3D11 → Metal")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { }
-                        .disabled(true)
-                        .hidden()
-                }
-            }
             .onAppear(perform: loadCatalogue)
         }
     }
