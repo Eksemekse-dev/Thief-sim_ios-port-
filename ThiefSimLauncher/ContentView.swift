@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var showingPreparationInfo = false
     @State private var showingImportError = false
     @State private var showingSteamAccount = false
+    @State private var showingSteamLibrary = false
 
     var body: some View {
         ZStack {
@@ -54,6 +55,10 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingSteamAccount) {
             SteamAccountView()
+                .preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: $showingSteamLibrary) {
+            SteamLibraryView()
                 .preferredColorScheme(.dark)
         }
     }
@@ -180,6 +185,19 @@ struct ContentView: View {
                 .foregroundStyle(.white)
                 .padding(16)
                 .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+            }
+            Button { showingSteamLibrary = true } label: {
+                HStack {
+                    Image(systemName: "square.grid.2x2")
+                    Text("OPEN STEAM LIBRARY")
+                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .tracking(1)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                }
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(15)
+                .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14))
             }
         }
     }
