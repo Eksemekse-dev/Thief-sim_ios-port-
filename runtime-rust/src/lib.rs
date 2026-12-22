@@ -55,3 +55,33 @@ pub unsafe extern "C" fn ts_runtime_log(log_path: *const c_char, level: i32, mes
     let label = match level { 0 => "DEBUG", 1 => "INFO", 2 => "WARN", _ => "ERROR" };
     write_log(path, label, msg)
 }
+
+
+/// Static Direct3D 11 -> Metal capability catalogue.
+/// This is an inspection scaffold, not an executing graphics translator.
+#[no_mangle]
+pub extern "C" fn ts_d3d11_catalog_json() -> *const c_char {
+    static CATALOG: &[u8] = br#"[
+      {"name":"ID3D11Device::CreateBuffer","group":"Resources","metal":"MTLDevice.makeBuffer","status":"planned","note":"Create a Metal buffer; map D3D usage and CPU access flags."},
+      {"name":"ID3D11Device::CreateTexture2D","group":"Textures","metal":"MTLDevice.makeTexture","status":"planned","note":"Translate DXGI format, dimensions, mip levels and usage."},
+      {"name":"ID3D11Device::CreateShaderResourceView","group":"Resources","metal":"MTLTexture / MTLBuffer view","status":"planned","note":"Create a typed resource view; format reinterpretation needs validation."},
+      {"name":"ID3D11Device::CreateRenderTargetView","group":"Render targets","metal":"MTLTexture render-target usage","status":"planned","note":"Configure a texture for color or depth attachment use."},
+      {"name":"ID3D11Device::CreateDepthStencilView","group":"Render targets","metal":"MTLTexture depth-stencil usage","status":"planned","note":"Map depth/stencil format and attachment configuration."},
+      {"name":"ID3D11DeviceContext::IASetVertexBuffers","group":"Input assembler","metal":"MTLRenderCommandEncoder.setVertexBuffer","status":"planned","note":"Bind vertex buffers and offsets."},
+      {"name":"ID3D11DeviceContext::IASetIndexBuffer","group":"Input assembler","metal":"MTLRenderCommandEncoder.setIndexBuffer","status":"planned","note":"Bind index buffer and translate DXGI index format."},
+      {"name":"ID3D11DeviceContext::IASetPrimitiveTopology","group":"Input assembler","metal":"MTLPrimitiveType","status":"planned","note":"Map primitive topology; unsupported topologies need emulation."},
+      {"name":"ID3D11DeviceContext::VSSetShader","group":"Shaders","metal":"MTLRenderPipelineState","status":"planned","note":"Requires HLSL-to-MSL shader translation and pipeline creation."},
+      {"name":"ID3D11DeviceContext::PSSetShader","group":"Shaders","metal":"MTLRenderPipelineState","status":"planned","note":"Pixel shader is compiled as part of a Metal render pipeline."},
+      {"name":"ID3D11DeviceContext::RSSetViewports","group":"Rasterizer","metal":"MTLViewport","status":"planned","note":"Convert viewport coordinates and depth range."},
+      {"name":"ID3D11DeviceContext::RSSetScissorRects","group":"Rasterizer","metal":"MTLScissorRect","status":"planned","note":"Convert scissor rectangles and clamp to render target."},
+      {"name":"ID3D11DeviceContext::OMSetRenderTargets","group":"Output merger","metal":"MTLRenderPassDescriptor","status":"planned","note":"Build color/depth attachment descriptors."},
+      {"name":"ID3D11DeviceContext::OMSetBlendState","group":"Output merger","metal":"MTLRenderPipelineColorAttachmentDescriptor","status":"planned","note":"Map blend factors, operations and write masks."},
+      {"name":"ID3D11DeviceContext::OMSetDepthStencilState","group":"Output merger","metal":"MTLDepthStencilState","status":"planned","note":"Map depth compare, write and stencil operations."},
+      {"name":"ID3D11DeviceContext::Draw","group":"Draw calls","metal":"MTLRenderCommandEncoder.drawPrimitives","status":"planned","note":"Issue non-indexed draw with translated pipeline and bindings."},
+      {"name":"ID3D11DeviceContext::DrawIndexed","group":"Draw calls","metal":"MTLRenderCommandEncoder.drawIndexedPrimitives","status":"planned","note":"Issue indexed draw; validate index type and base vertex."},
+      {"name":"ID3D11DeviceContext::ClearRenderTargetView","group":"Clears","metal":"MTLRenderCommandEncoder.clearColorAttachments","status":"manual","note":"Usually implemented with a render-pass load action or clear draw."},
+      {"name":"ID3D11DeviceContext::ClearDepthStencilView","group":"Clears","metal":"MTLRenderPassAttachmentDescriptor.clearDepth","status":"manual","note":"Use depth/stencil attachment load actions."},
+      {"name":"IDXGISwapChain::Present","group":"Presentation","metal":"CAMetalLayer drawable presentation","status":"manual","note":"Requires a CAMetalLayer-backed view and frame pacing."}
+    ]"#;
+    CATALOG.as_ptr() as *const c_char
+}
