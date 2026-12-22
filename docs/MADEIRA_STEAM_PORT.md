@@ -9,7 +9,7 @@ Pinned source revision: `fbad430410b4075192166172447c859714726de9`
 - Steam CM connection and authenticated session, including reconnect and suspend/resume support.
 - Owned-game and product-info retrieval.
 - Windows depot selection, manifest parsing, content decryption/decompression, resumable depot downloading, and Steam install-record writing.
-- A minimal SwiftUI sign-in screen and Steam library/download screen for this launcher.
+- A minimal SwiftUI sign-in screen and a focused Thief Simulator Game Library screen; the app UI does not expose the full Steam library.
 
 ## Explicitly excluded
 
