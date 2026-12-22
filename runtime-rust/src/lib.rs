@@ -82,6 +82,6 @@ pub extern "C" fn ts_d3d11_catalog_json() -> *const c_char {
       {"name":"ID3D11DeviceContext::ClearRenderTargetView","group":"Clears","metal":"MTLRenderCommandEncoder.clearColorAttachments","status":"manual","note":"Usually implemented with a render-pass load action or clear draw."},
       {"name":"ID3D11DeviceContext::ClearDepthStencilView","group":"Clears","metal":"MTLRenderPassAttachmentDescriptor.clearDepth","status":"manual","note":"Use depth/stencil attachment load actions."},
       {"name":"IDXGISwapChain::Present","group":"Presentation","metal":"CAMetalLayer drawable presentation","status":"manual","note":"Requires a CAMetalLayer-backed view and frame pacing."}
-    ]"#, "\\0").as_bytes();
+    ]"#, "\0").as_bytes();
     CATALOG.as_ptr() as *const c_char
 }
