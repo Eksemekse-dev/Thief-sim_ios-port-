@@ -15,7 +15,8 @@ targets:
         PRODUCT_NAME: ThiefSimLauncher
         SWIFT_VERSION: 5.0
         SWIFT_OBJC_BRIDGING_HEADER: ThiefSimLauncher/Steam/SteamNative-Bridging-Header.h
-        OTHER_LDFLAGS: "-llzma"
+        LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)/runtime-rust/target/aarch64-apple-ios/release"
+        OTHER_LDFLAGS: "-llzma -lthiefsim_runtime"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: Thief Sim
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
