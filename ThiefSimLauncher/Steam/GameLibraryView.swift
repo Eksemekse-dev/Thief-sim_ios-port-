@@ -4,12 +4,21 @@ import SwiftUI
 
 struct GameLibraryView: View {
     @StateObject private var manager = SteamLibraryManager()
+    @StateObject private var runtime = RuntimeManager()
+    @State private var installedStatus = InstalledGameScanner.scan(steamApp: nil)
     let onImportGames: () -> Void
 
     private var thiefSimulator: SteamAppInfo? {
         manager.games.first {
             $0.name.localizedCaseInsensitiveContains("Thief Simulator")
         }
+    }
+
+    private func scanInstalledGame() {
+        let game = manager.games.first {
+            $0.name.localizedCaseInsensitiveContains("Thief Simulator")
+        }
+        installedStatus = InstalledGameScanner.scan(steamApp: game)
     }
 
     private func byteString(_ bytes: UInt64) -> String {
@@ -59,6 +68,29 @@ struct GameLibraryView: View {
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
 
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack {
+                        Text(installedStatus.isInstalled ? "INSTALLED" : "NOT INSTALLED")
+                            .font(.caption.weight(.bold))
+                        Spacer()
+                        Text(installedStatus.source)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(installedStatus.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let executable = installedStatus.executable {
+                        Text(executable.lastPathComponent)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("Rescan game files") { scanInstalledGame() }
+                        .font(.caption.weight(.semibold))
+                }
+                .padding(12)
+                .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+
                 VStack(spacing: 10) {
                     Button(action: onImportGames) {
                         Label("Import Games", systemImage: "folder.badge.plus")
@@ -67,7 +99,10 @@ struct GameLibraryView: View {
                     .buttonStyle(.bordered)
 
                     Button {
-                        Task { await manager.refresh() }
+                        Task {
+                            await manager.refresh()
+                            scanInstalledGame()
+                        }
                     } label: {
                         Label("Refresh Steam ownership", systemImage: "arrow.clockwise")
                             .frame(maxWidth: .infinity)
@@ -122,6 +157,35 @@ struct GameLibraryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("RUNTIME EXECUTION")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Picker("Execution mode", selection: $runtime.mode) {
+                        ForEach(RuntimeExecutionMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    Text(runtime.mode.description)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Run runtime diagnostics") {
+                        runtime.startDiagnostics()
+                    }
+                    .buttonStyle(.bordered)
+                    Text(runtime.status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let logURL = runtime.logURL {
+                        Text("Log: Documents/ThiefSim/Logs/\\(logURL.lastPathComponent)")
+                            .font(.caption2.monospaced())
+                            .textSelection(.enabled)
+                    }
+                }
+                .padding(12)
+                .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+
                 Text(manager.status)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -137,6 +201,7 @@ struct GameLibraryView: View {
             .padding()
             .navigationTitle("Game Library")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear { scanInstalledGame() }
         }
     }
 }
