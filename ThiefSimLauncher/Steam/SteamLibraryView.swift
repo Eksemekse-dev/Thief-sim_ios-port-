@@ -52,6 +52,7 @@ struct SteamLibraryView: View {
                                 manager.download(game.appID)
                             }
                             .buttonStyle(.borderedProminent)
+                            .disabled(manager.isDownloading)
                         }
                     }
                     .padding(.vertical, 4)
