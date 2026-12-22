@@ -7,6 +7,7 @@ import Combine
 final class SteamLibraryManager: ObservableObject {
     @Published private(set) var games: [SteamAppInfo] = []
     @Published private(set) var isLoading = false
+    @Published private(set) var isDownloading = false
     @Published private(set) var status = "Not connected"
     @Published private(set) var progress: SteamDownloadProgress?
     @Published private(set) var installedFolder: URL?
@@ -34,9 +35,10 @@ final class SteamLibraryManager: ObservableObject {
     }
 
     func download(_ appID: UInt32) {
-        guard downloadTask == nil, let app = games.first(where: { $0.appID == appID }) else { return }
+        guard !isDownloading, let app = games.first(where: { $0.appID == appID }) else { return }
+        isDownloading = true
         downloadTask = Task { @MainActor in
-            defer { downloadTask = nil }
+            defer { downloadTask = nil; isDownloading = false }
             do {
                 try await session.ensureConnected()
                 let support = try FileManager.default.url(
@@ -57,6 +59,7 @@ final class SteamLibraryManager: ObservableObject {
                 status = "Download complete: \(app.name)"
             } catch is CancellationError {
                 status = "Download paused or cancelled"
+                progress = nil
             } catch {
                 status = SteamSignIn.message(error)
             }
