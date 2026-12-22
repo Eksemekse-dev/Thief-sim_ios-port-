@@ -56,15 +56,25 @@ struct SteamAccountView: View {
                             }
                         }
 
-                        if model.guardPrompt != nil {
-                            TextField("Steam Guard code", text: $guardCode)
-                                .textInputAutocapitalization(.characters)
-                                .autocorrectionDisabled()
-                            Button("Submit Steam Guard code") {
-                                model.submitGuardCode(guardCode)
-                                guardCode = ""
+                        if let prompt = model.guardPrompt {
+                            if prompt.canApprove {
+                                Text("Approve this sign-in in the Steam mobile app or through the email confirmation link.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
                             }
-                            .disabled(guardCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            if prompt.codeType != nil {
+                                Text(prompt.hint)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                TextField("Steam Guard code", text: $guardCode)
+                                    .textInputAutocapitalization(.characters)
+                                    .autocorrectionDisabled()
+                                Button("Submit Steam Guard code") {
+                                    model.submitGuardCode(guardCode)
+                                    guardCode = ""
+                                }
+                                .disabled(guardCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }
                         }
                     }
                 }
