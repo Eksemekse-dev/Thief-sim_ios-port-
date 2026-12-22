@@ -80,7 +80,7 @@ struct D3D11FunctionCatalogView: View {
         do {
             probeResult = try D3D11MetalProbe.run()
         } catch {
-            probeResult = "FAILED: \\(error.localizedDescription)"
+            probeResult = "FAILED: \(error.localizedDescription)"
         }
     }
 
@@ -89,7 +89,7 @@ struct D3D11FunctionCatalogView: View {
         do {
             functions = try JSONDecoder().decode([D3D11Function].self, from: Data(json.utf8))
         } catch {
-            loadError = "Could not decode the Rust function catalogue: \\(error.localizedDescription)"
+            loadError = "Could not decode the Rust function catalogue: \(error.localizedDescription)"
         }
     }
 }

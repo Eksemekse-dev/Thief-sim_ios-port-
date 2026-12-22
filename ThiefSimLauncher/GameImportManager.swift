@@ -12,7 +12,26 @@ final class GameImportManager: ObservableObject {
     private let destinationFolderName = "ImportedGame"
     private let expectedExecutableName = "Thief Simulator.exe"
 
+    private let folderNameKey = "importedFolderName"
+
     var hasImportedFolder: Bool { importedFolderName != nil }
+
+    init() {
+        restorePreviousImport()
+    }
+
+    private func restorePreviousImport() {
+        guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
+        let folder = appSupport.appendingPathComponent(destinationFolderName, isDirectory: true)
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        let summary = Self.inspectFolder(at: folder, expectedExecutableName: expectedExecutableName)
+        importedFolderName = UserDefaults.standard.string(forKey: folderNameKey) ?? destinationFolderName
+        fileCount = summary.fileCount
+        hasGameExecutable = summary.hasExecutable
+        statusMessage = summary.hasExecutable
+            ? "Folder imported. Windows executable detected."
+            : "Folder imported, but the game executable was not found."
+    }
 
     func importFolder(from sourceURL: URL) {
         guard !isImporting else { return }
@@ -26,15 +45,14 @@ final class GameImportManager: ObservableObject {
                 }.value
 
                 importedFolderName = summary.folderName
+                UserDefaults.standard.set(summary.folderName, forKey: folderNameKey)
                 fileCount = summary.fileCount
                 hasGameExecutable = summary.hasExecutable
                 statusMessage = summary.hasExecutable
                     ? "Folder imported. Windows executable detected."
                     : "Folder imported, but the game executable was not found."
             } catch {
-                importedFolderName = nil
-                fileCount = 0
-                hasGameExecutable = false
+                // The previous import (if any) is still on disk, so keep showing it.
                 statusMessage = "Import failed: \(error.localizedDescription)"
             }
             isImporting = false

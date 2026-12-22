@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var showingSteamAccount = false
     @State private var showingSteamLibrary = false
     @State private var showingD3D11Catalog = false
+    @State private var importAfterLibraryCloses = false
 
     var body: some View {
         ZStack {
@@ -59,8 +60,16 @@ struct ContentView: View {
             SteamAccountView()
                 .preferredColorScheme(.dark)
         }
-        .sheet(isPresented: $showingSteamLibrary) {
-            GameLibraryView(onImportGames: { showingFolderPicker = true })
+        .sheet(isPresented: $showingSteamLibrary, onDismiss: {
+            if importAfterLibraryCloses {
+                importAfterLibraryCloses = false
+                showingFolderPicker = true
+            }
+        }) {
+            GameLibraryView(onImportGames: {
+                importAfterLibraryCloses = true
+                showingSteamLibrary = false
+            })
                 .preferredColorScheme(.dark)
         }
         .sheet(isPresented: $showingD3D11Catalog) {

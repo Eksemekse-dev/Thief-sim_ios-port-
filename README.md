@@ -41,9 +41,14 @@ Requirements:
 - iOS 17 SDK or newer
 - XcodeGen
 
-Generate the Xcode project:
+- Rust (rustup)
+
+Build the Rust runtime first (the app links against it), then generate the Xcode project:
 
 ```sh
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+cargo build --manifest-path runtime-rust/Cargo.toml --release --target aarch64-apple-ios
+cargo build --manifest-path runtime-rust/Cargo.toml --release --target aarch64-apple-ios-sim
 xcodegen generate
 open ThiefSimLauncher.xcodeproj
 ```
