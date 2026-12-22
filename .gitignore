@@ -1,0 +1,13 @@
+.DS_Store
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM/
+ThiefSimLauncher.xcodeproj/xcuserdata/
+*.swiftpm/
+Package.resolved
