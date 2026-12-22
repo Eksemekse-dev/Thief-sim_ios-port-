@@ -3,6 +3,7 @@
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
 
 import Foundation
+import os
 
 /// Logging for Steam sign-in.
 ///
@@ -11,19 +12,22 @@ import Foundation
 /// IDs or message payloads.
 ///
 /// `trace` lines are protocol-level detail, off by default. Enable with
-/// `env.MADEIRA_STEAM_TRACE = 1` in madeira.cfg. They are still written
+/// `MADEIRA_STEAM_TRACE=1` in the process environment. They are still written
 /// without credentials or payload bytes.
 enum SteamLog {
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "dev.eksemekse.thiefsimlauncher",
+        category: "Steam"
+    )
+
     static let tracing = SteamSignIn.flag("MADEIRA_STEAM_TRACE", default: false)
 
     static func trace(_ message: @autoclosure () -> String) {
         guard tracing else { return }
-        // LogStore, not stderr: stderr is only captured into the log once a
-        // Wine session starts, and sign-in happens before one.
-        LogStore.shared.log("[steam-trace] " + message())
+        logger.debug("\(message(), privacy: .public)")
     }
 
     static func event(_ message: String) {
-        LogStore.shared.log(message)
+        logger.info("\(message, privacy: .public)")
     }
 }
